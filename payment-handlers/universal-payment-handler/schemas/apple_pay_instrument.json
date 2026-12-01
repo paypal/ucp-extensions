@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/google_pay_instrument.json",
-  "title": "PayPal Unified Payments google_pay Instrument",
-  "description": "The google_pay instrument forwarded on /complete. Carries the Google Pay ECv2 token, passed through unchanged.",
+  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/apple_pay_instrument.json",
+  "title": "PayPal Universal Payments apple_pay Instrument",
+  "description": "The apple_pay instrument forwarded on /complete. Carries the encrypted Apple Pay payment token, passed through unchanged.",
   "allOf": [
     {
       "$ref": "https://ucp.dev/2026-08-25/schemas/common/types/payment_instrument.json"
@@ -25,10 +25,10 @@
           "minLength": 1
         },
         "type": {
-          "const": "google_pay"
+          "const": "apple_pay"
         },
         "credential": {
-          "$ref": "google_pay_token_credential.json"
+          "$ref": "apple_pay_token_credential.json"
         }
       }
     }
@@ -36,12 +36,12 @@
   "examples": [
     {
       "id": "instr_1",
-      "handler_id": "unified-paypal-handler",
-      "type": "google_pay",
+      "handler_id": "universal-paypal-handler",
+      "type": "apple_pay",
       "selected": true,
       "credential": {
-        "type": "google_pay_token",
-        "token": "{\"signature\":\"...\",\"protocolVersion\":\"ECv2\",\"signedMessage\":\"...\"}"
+        "type": "apple_pay_token",
+        "token": "<apple pay encrypted payment token>"
       }
     }
   ]

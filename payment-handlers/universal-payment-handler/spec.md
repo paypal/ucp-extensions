@@ -1,4 +1,4 @@
-# PayPal Unified Payment Handler Specification
+# PayPal Universal Payment Handler Specification
 
 - **Handler Name:** `com.paypal.payments`
 - **Version:** `2026-10-08`
@@ -54,7 +54,7 @@ The configuration object defines the environment and merchant identity.
   "payment_handlers": {
     "com.paypal.payments": [
       {
-        "id": "unified-paypal-handler",
+        "id": "universal-paypal-handler",
         "version": "2026-10-08",
         "spec": "<url to this file>",
         "schema": "<url>/schema.json",
@@ -151,7 +151,7 @@ The configuration object defines the environment and merchant identity.
   "payment_handlers": {
     "com.paypal.payments": [
       {
-        "id": "unified-paypal-handler",
+        "id": "universal-paypal-handler",
         "version": "2026-10-08",
         "spec": "<url to this file>",
         "schema": "<url>/schema.json",
@@ -632,7 +632,7 @@ _Body_
     "instruments": [
       {
         "id": "pi_paypal_1",
-        "handler_id": "unified-paypal-handler",
+        "handler_id": "universal-paypal-handler",
         "type": "paypal_wallet",
         "selected": true,
         "credential": {
@@ -647,14 +647,14 @@ _Body_
 
 _Field Mapping_
 
-| Field                   | Value                      | Notes                                                            |
-| ----------------------- | -------------------------- | ---------------------------------------------------------------- |
-| `payment.instruments[]` | array                      | UCP base structure. Send the single selected PayPal instrument.  |
-| `instrument.handler_id` | `"unified-paypal-handler"` | Matches the id in the `com.paypal.payments` handler declaration. |
-| `instrument.type`       | `"paypal_wallet"`          | The instrument type this handler produces.                       |
-| `instrument.selected`   | `true`                     | The buyer selected PayPal.                                       |
-| `credential.type`       | `"approval_token"`         | Discriminator for the PayPal approval-token credential.          |
-| `credential.token`      | `1AB23456CD789012E`        | The approval token.                                              |
+| Field                   | Value                        | Notes                                                            |
+| ----------------------- | ---------------------------- | ---------------------------------------------------------------- |
+| `payment.instruments[]` | array                        | UCP base structure. Send the single selected PayPal instrument.  |
+| `instrument.handler_id` | `"universal-paypal-handler"` | Matches the id in the `com.paypal.payments` handler declaration. |
+| `instrument.type`       | `"paypal_wallet"`            | The instrument type this handler produces.                       |
+| `instrument.selected`   | `true`                       | The buyer selected PayPal.                                       |
+| `credential.type`       | `"approval_token"`           | Discriminator for the PayPal approval-token credential.          |
+| `credential.token`      | `1AB23456CD789012E`          | The approval token.                                              |
 
 On success, the merchant returns the completed checkout state with an `order_id`.
 
@@ -732,7 +732,7 @@ Do not transform or re-tokenize it — forward it to the merchant unchanged.
     "instruments": [
       {
         "id": "instr_1",
-        "handler_id": "unified-paypal-handler",
+        "handler_id": "universal-paypal-handler",
         "type": "google_pay",
         "selected": true,
         "credential": {
@@ -808,7 +808,7 @@ Do not transform or re-tokenize it — forward it to the merchant unchanged.
     "instruments": [
       {
         "id": "instr_1",
-        "handler_id": "unified-paypal-handler",
+        "handler_id": "universal-paypal-handler",
         "type": "apple_pay",
         "selected": true,
         "credential": {
@@ -855,7 +855,7 @@ The credential shape depends on the instrument. Example for card:
     "instruments": [
       {
         "id": "pi_card_1",
-        "handler_id": "unified-paypal-handler",
+        "handler_id": "universal-paypal-handler",
         "type": "card",
         "selected": true,
         "credential": {
@@ -881,7 +881,7 @@ The credential shape depends on the instrument. Example for card:
 
 | Field                   | Value                                                 | Notes                                                           |
 | ----------------------- | ----------------------------------------------------- | --------------------------------------------------------------- |
-| `instrument.handler_id` | `"unified-paypal-handler"`                            | Matches the id in the `com.paypal.payments` handler declaration |
+| `instrument.handler_id` | `"universal-paypal-handler"`                          | Matches the id in the `com.paypal.payments` handler declaration |
 | `instrument.type`       | One of `card`, `paypal`, `google_pay`, or `apple_pay` | The instrument the buyer selected                               |
 | `instrument.selected`   | `true`                                                | The buyer selected this instrument                              |
 
@@ -901,7 +901,7 @@ On success, the merchant returns the completed checkout state with an `order_id`
 
 #### 3.3.2 Calling the Tokenization Service
 
-The PYPL unified tokenizer service authenticates requests using [RFC 9421 HTTP Message Signatures](https://www.rfc-editor.org/info/rfc9421/). Please reference the following documentation to successfully tokenize a credit card.
+The PYPL universal tokenizer service authenticates requests using [RFC 9421 HTTP Message Signatures](https://www.rfc-editor.org/info/rfc9421/). Please reference the following documentation to successfully tokenize a credit card.
 
 ##### 3.3.2.1 Compose the HTTP Request
 
