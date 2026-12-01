@@ -12,8 +12,8 @@ These schemas describe the structure for **payment handler** and **shopping exte
 
 ```
 payment-handlers/
-├── unified-payment-handler/
-│   └── schemas/                  # JSON Schema files defining the Unified Payment Handler
+├── universal-payment-handler/
+│   └── schemas/                  # JSON Schema files defining the Universal Payment Handler
 ├── paypal-wallet-payment-handler/
 │   └── schemas/                  # JSON Schema files defining the PayPal Wallet Payment Handler
 shopping/
@@ -25,7 +25,7 @@ shopping/
 
 | Handler                           | Description                                                                                                    |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Unified Payment Handler**       | Configuration schema that can be used by Braintree and PPCP merchants.                                         |
+| **Universal Payment Handler**     | Configuration schema that can be used by Braintree and PPCP merchants.                                         |
 | **PayPal Wallet Payment Handler** | Configuration schema for merchants that only want to present the PayPal wallet as an available payment method. |
 
 ### Shopping Extensions
