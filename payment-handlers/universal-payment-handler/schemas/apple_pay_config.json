@@ -5,10 +5,10 @@
   "description": "Per-instrument config for the apple_pay instrument. ⚠️ Provisional: the exact shape is not finalized — pending platform input. Field names are treated as provisional per the Merchant integration guide §3.4.",
   "type": "object",
   "required": [
+    "merchant_capabilities",
+    "merchant_country_code",
     "merchant_display_name",
     "merchant_identifier",
-    "merchant_supports_credit_cards",
-    "merchant_supports_debit_cards",
     "supported_networks"
   ],
   "properties": {
@@ -19,10 +19,24 @@
         "type": "string"
       }
     },
+    "merchant_capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["supportsCredit", "supportsDebit", "supports3DS"]
+      },
+      "description": "Lets the merchant restrict which cards the sheet offers, using supportsCredit, supportsDebit, and supports3DS. If no values are provided, the merchant is conveying that they support all card types."
+    },
     "merchant_category_code": {
       "type": "string",
       "pattern": "^[0-9]{4}$",
       "description": "The merchant's [ISO 18245](https://en.wikipedia.org/wiki/ISO_18245) category code."
+    },
+    "merchant_country_code": {
+      "type": "string",
+      "pattern": "^[A-Z]{2}$",
+      "description": "The merchant's [ISO 3166-1 alpha-2](https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2) country code."
     },
     "merchant_display_name": {
       "type": "string",
@@ -33,14 +47,6 @@
       "type": "string",
       "minLength": 1,
       "description": "The merchant's Apple merchant identifier, used by the agent for the PKPaymentRequest and merchant validation. Provisional field name."
-    },
-    "merchant_supports_credit_cards": {
-      "type": "boolean",
-      "description": "Conveys that the merchant can support ApplePay payments backed by a credit card."
-    },
-    "merchant_supports_debit_cards": {
-      "type": "boolean",
-      "description": "Conveys that the merchant can support ApplePay payments backed by a debit card."
     },
     "platform_integrator_identifier": {
       "type": "string",
@@ -61,9 +67,15 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["postalAddress", "name", "emailAddress", "phoneNumber"]
+        "enum": [
+          "postalAddress",
+          "name",
+          "emailAddress",
+          "phoneNumber",
+          "phoneticName"
+        ]
       },
-      "description": "Shipping contact fields the merchant needs (e.g. postalAddress, name, emailAddress, phoneNumber). Collecting these in the sheet helps upstream and express checkout flows, as the buyer doesn't need separate data-entry steps."
+      "description": "Shipping contact fields the merchant needs (e.g. postalAddress, name, emailAddress, phoneNumber, phoneticName). Collecting these in the sheet helps upstream and express checkout flows, as the buyer doesn't need separate data-entry steps."
     },
     "supported_countries": {
       "type": "array",
@@ -86,10 +98,10 @@
   "additionalProperties": false,
   "examples": [
     {
+      "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+      "merchant_country_code": "US",
       "merchant_display_name": "Acme Inc.",
       "merchant_identifier": "merchant.com.example.store",
-      "merchant_supports_credit_cards": true,
-      "merchant_supports_debit_cards": false,
       "required_billing_contact_fields": ["postalAddress"],
       "required_shipping_contact_fields": [
         "postalAddress",
