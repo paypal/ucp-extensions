@@ -124,10 +124,10 @@ The configuration object defines the environment and merchant identity.
           {
             "type": "apple_pay",
             "config": {
+              "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+              "merchant_country_code": "US",
               "merchant_display_name": "Acme Inc.",
               "merchant_identifier": "merchant.com.example.store",
-              "merchant_supports_credit_cards": true,
-              "merchant_supports_debit_cards": true,
               "supported_countries": ["US", "CA"],
               "supported_networks": ["visa", "mastercard", "amex", "discover"]
             }
@@ -221,10 +221,10 @@ The configuration object defines the environment and merchant identity.
           {
             "type": "apple_pay",
             "config": {
+              "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+              "merchant_country_code": "US",
               "merchant_display_name": "Acme Inc.",
               "merchant_identifier": "merchant.com.example.store",
-              "merchant_supports_credit_cards": true,
-              "merchant_supports_debit_cards": true,
               "supported_countries": ["US", "CA"],
               "supported_networks": ["visa", "mastercard", "amex", "discover"]
             }
@@ -764,10 +764,10 @@ The merchant's `com.paypal.payments` handler advertises an `apple_pay` instrumen
 {
   "type": "apple_pay",
   "config": {
+    "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+    "merchant_country_code": "US",
     "merchant_display_name": "Acme Inc.",
     "merchant_identifier": "merchant.com.example.store",
-    "merchant_supports_credit_cards": true,
-    "merchant_supports_debit_cards": true,
     "supported_countries": ["US", "CA"],
     "supported_networks": ["visa", "mastercard", "amex", "discover"]
   }
@@ -780,12 +780,12 @@ The agent uses these values as-is to construct the Apple Pay request — it does
 | ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `merchant_display_name`            | Yes      | The merchant name to display in the Apple Pay sheet                                                                            |
 | `merchant_identifier`              | Yes      | The Apple merchant identifier for the `PKPaymentRequest` and merchant validation                                               |
-| `merchant_supports_credit_cards`   | Yes      | Whether to accept Apple Pay payments backed by a credit card                                                                   |
-| `merchant_supports_debit_cards`    | Yes      | Whether to accept Apple Pay payments backed by a debit card                                                                    |
+| `merchant_capabilities`            | Yes      | Restricts which cards the sheet offers (`supportsCredit`, `supportsDebit`, `supports3DS`). An empty array means all card types are supported |
+| `merchant_country_code`            | Yes      | The merchant's ISO 3166-1 alpha-2 country code |
 | `supported_networks`               | Yes      | The card networks to offer in the Apple Pay sheet                                                                              |
 | `supported_countries`              | No       | ISO 3166-1 alpha-2 codes limiting accepted cards to those issued there. When omitted, cards from all countries are accepted    |
 | `required_billing_contact_fields`  | No       | Billing contact fields to collect in the sheet (Apple accepts only `postalAddress`)                                            |
-| `required_shipping_contact_fields` | No       | Shipping contact fields to collect in the sheet (`postalAddress`, `name`, `emailAddress`, `phoneNumber`)                       |
+| `required_shipping_contact_fields` | No       | Shipping contact fields to collect in the sheet (`postalAddress`, `name`, `emailAddress`, `phoneNumber`, `phoneticName`)                       |
 | `merchant_category_code`           | No       | The merchant's ISO 18245 category code (4 digits)                                                                              |
 | `application_data`                 | No       | Opaque string map the merchant can use to correlate the payment; Apple returns it in the payment token header                  |
 | `platform_integrator_identifier`   | No       | Present for merchants onboarded via Braintree or PayPal Complete Payments                                                      |
