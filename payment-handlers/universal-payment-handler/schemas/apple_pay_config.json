@@ -24,7 +24,12 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "enum": ["supportsCredit", "supportsDebit", "supports3DS"]
+        "enum": [
+          "supportsCredit",
+          "supportsDebit",
+          "supports3DS",
+          "supportsEMV"
+        ]
       },
       "description": "Lets the merchant restrict which cards the sheet offers, using supportsCredit, supportsDebit, and supports3DS. If no values are provided, the merchant is conveying that they support all card types."
     },
@@ -98,7 +103,7 @@
   "additionalProperties": false,
   "examples": [
     {
-      "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+      "merchant_capabilities": ["supports3DS"],
       "merchant_country_code": "US",
       "merchant_display_name": "Acme Inc.",
       "merchant_identifier": "merchant.com.example.store",
