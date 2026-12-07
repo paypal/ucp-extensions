@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/schema.json",
   "title": "PayPal Universal Payment Handler",
-  "description": "Schema for the com.paypal.payments payment handler. One handler advertises four instruments — card, paypal, google_pay, apple_pay — each with its own per-instrument config and credential.",
+  "description": "Schema for the com.paypal.payments payment handler. One handler advertises three instruments — card, paypal, apple_pay — each with its own per-instrument config and credential. Google Pay is advertised separately via the com.google.pay payment handler; its google_pay instrument is still accepted on /complete.",
   "name": "com.paypal.payments",
   "version": "2026-10-08",
   "spec": "https://ucp.paypal.com/2026-10-08/universal-payment-handler",
@@ -36,12 +36,6 @@
       "type": "paypal",
       "config": {
         "$ref": "paypal_config.json"
-      }
-    },
-    {
-      "type": "google_pay",
-      "config": {
-        "$ref": "https://pay.google.com/gp/p/ucp/2026-01-23/schemas/config.json"
       }
     },
     {
@@ -90,9 +84,6 @@
     },
     "paypal_config": {
       "$ref": "paypal_config.json"
-    },
-    "google_pay_config": {
-      "$ref": "https://pay.google.com/gp/p/ucp/2026-01-23/schemas/config.json"
     },
     "apple_pay_config": {
       "$ref": "apple_pay_config.json"

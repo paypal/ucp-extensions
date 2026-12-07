@@ -32,7 +32,10 @@ Before publicly exposing their UCP profiles, businesses must complete the follow
 
    Use this value (without the ID # prefix) wherever this guide references `<paypal_merchant_id>`.
 
-4. If they wish to convey that they want to receive Google Pay payments, they will need to retrieve their Google Pay Merchant ID through the Google Pay Business Console.
+4. If they wish to convey that they want to receive Google Pay payments, they will need to declare a separate `com.google.pay` payment handler:
+
+   - **Braintree merchants** must retrieve their own Google Pay Merchant ID through the Google Pay Business Console, and configure the `braintree:*` gateway parameters (`braintree:merchantId`, `braintree:clientKey`, etc.) with their own Braintree credentials.
+   - **PPCP merchants** use the shared Google Pay Merchant ID `BCR2DN4TXSDMVTKM` with `gateway: "paypalppcp"`; no merchant-specific Google ID is needed.
 
 5. If they wish to convey that they want to receive Apple Pay payments, they will need to retrieve their Apple Pay Merchant Identifier.
 
@@ -57,8 +60,8 @@ The configuration object defines the environment and merchant identity.
         {
           "id": "<uuid>",
           "version": "2026-01-23",
-          "spec": "https://pay.google.com/gp/p/ucp/2026-01-11/",
-          "schema": "https://pay.google.com/gp/p/ucp/2026-01-11/schemas/config.json",
+          "spec": "https://pay.google.com/gp/p/ucp/2026-01-23/",
+          "schema": "https://pay.google.com/gp/p/ucp/2026-01-23/schemas/config.json",
           "config": {
             "api_version": 2,
             "api_version_minor": 0,
@@ -133,41 +136,6 @@ The configuration object defines the environment and merchant identity.
               "type": "paypal",
               "config": {
                 "merchant_id": "<paypal_merchant_id>"
-              }
-            },
-            {
-              "type": "google_pay",
-              "config": {
-                "api_version": 2,
-                "api_version_minor": 0,
-                "environment": "PRODUCTION",
-                "merchant_info": {
-                  "merchant_name": "Example Merchant",
-                  "merchant_id": "<google_pay_merchant_id>",
-                  "merchant_origin": "checkout.merchant.com"
-                },
-                "allowed_payment_methods": [
-                  {
-                    "type": "CARD",
-                    "parameters": {
-                      "allowed_auth_methods": ["PAN_ONLY"],
-                      "allowed_card_networks": [
-                        "AMEX",
-                        "DISCOVER",
-                        "JCB",
-                        "MASTERCARD",
-                        "VISA"
-                      ]
-                    },
-                    "tokenization_specification": {
-                      "type": "PAYMENT_GATEWAY",
-                      "parameters": {
-                        "gateway": "braintree",
-                        "gatewayMerchantId": "<braintree_merchant_id>"
-                      }
-                    }
-                  }
-                ]
               }
             },
             {
@@ -724,62 +692,21 @@ Risk data is submitted via `POST /v3/risk/partner-data`. The response returns th
 
 When the buyer selects Google Pay, the agent renders the Google Pay sheet, receives Google's encrypted token, and forwards it on `/complete`.
 
-**1a. Read the merchant's `com.google.pay` payment handler**
+**1. Read the merchant's `com.google.pay` payment handler**
 
-Follow the instructions located [here](https://pay.google.com/gp/p/ucp/2026-01-23/).
+Google Pay is advertised through the merchant's `com.google.pay` payment handler, not as an instrument of `com.paypal.payments`. Follow the [Google Pay UCP payment handler specification](https://pay.google.com/gp/p/ucp/2026-01-23/) to read its `config`, which carries the parameters the agent needs to build the sheet (see the [PPCP example](#2212-example-ppcp-handler-declaration) for a handler declaration).
 
-**1b. Read the merchant's `google_pay` config from discovery**
-
-The merchant's `com.paypal.payments` handler advertises a `google_pay` instrument whose configuration carries the Google Pay parameters the agent needs to build the sheet:
-
-```json
-{
-  "type": "google_pay",
-  "config": {
-    "api_version": 2,
-    "api_version_minor": 0,
-    "environment": "PRODUCTION",
-    "merchant_info": {
-      "merchant_name": "Example Merchant",
-      "merchant_id": "BCR2DN4TXSDMVTKM",
-      "merchant_origin": "checkout.merchant.com"
-    },
-    "allowed_payment_methods": [
-      {
-        "type": "CARD",
-        "parameters": {
-          "allowed_auth_methods": ["PAN_ONLY"],
-          "allowed_card_networks": [
-            "AMEX",
-            "DISCOVER",
-            "JCB",
-            "MASTERCARD",
-            "VISA"
-          ]
-        },
-        "tokenization_specification": {
-          "type": "PAYMENT_GATEWAY",
-          "parameters": {
-            "gateway": "paypalppcp"
-          }
-        }
-      }
-    ]
-  }
-}
-```
-
-The agent uses these values as-is to construct the Google Pay request — it does not author them. What the agent reads:
+The agent uses the `com.google.pay` `config` values as-is to construct the Google Pay request — it does not author them. What the agent reads:
 
 | Field the Agent Reads                                  | Used For                                                                                                                                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `merchant_info`                                        | Merchant name, ID, and origin shown in the Google Pay sheet                                                                                                                |
+| `merchant_info`                                        | Merchant info (ID, plus name and origin where provided) shown in the Google Pay sheet                                                                                      |
 | `allowed_payment_methods[].parameters`                 | The `allowedAuthMethods` (`PAN_ONLY` only — Google's schema allows no other value for this handler) and `allowedCardNetworks` to pass to Google Pay                        |
 | `allowed_payment_methods[].tokenization_specification` | Passed straight into the sheet's `tokenizationSpecification`. `gateway: "paypalppcp"` means the resulting token is one PayPal can capture — the agent does not change this |
 
 **2. Render the Google Pay sheet and get the token**
 
-Build the Google Pay `PaymentDataRequest` from the config above and load the sheet.
+Build the Google Pay `PaymentDataRequest` from the `com.google.pay` config and load the sheet.
 
 On buyer approval, Google Pay returns a `PaymentData` object. Read the encrypted token from `paymentMethodData.tokenizationData.token` (a JSON string — Google's ECv2 payload).
 
