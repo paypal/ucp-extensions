@@ -124,7 +124,7 @@ The configuration object defines the environment and merchant identity.
           {
             "type": "apple_pay",
             "config": {
-              "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+              "merchant_capabilities": ["supports3DS"],
               "merchant_country_code": "US",
               "merchant_display_name": "Acme Inc.",
               "merchant_identifier": "merchant.com.example.store",
@@ -221,7 +221,7 @@ The configuration object defines the environment and merchant identity.
           {
             "type": "apple_pay",
             "config": {
-              "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+              "merchant_capabilities": ["supports3DS"],
               "merchant_country_code": "US",
               "merchant_display_name": "Acme Inc.",
               "merchant_identifier": "merchant.com.example.store",
@@ -297,7 +297,7 @@ The card instrument requires tokenization: the agent must never forward a raw PA
 ```
 
 - Restrict the cards you collect to `constraints.brands`. The advertised set is the 13 card brands common to both PayPal Orders v2 and Braintree, so an advertised brand clears regardless of which processor backs the merchant's card instrument.
-- `tokenization: "required"` means you must call `/ucp/v1/tokenize` and forward the resulting token — never the card details. See the [tokenization guide](#33-tokenization-guide) for more information.
+- `tokenization: "required"` means you must call `https://payments.braintree-api.com/ucp/v1/tokenize` and forward the resulting token — never the card details. See the [tokenization guide](#33-tokenization-guide) for more information.
 
 #### 3.2.2 PayPal
 
@@ -754,7 +754,7 @@ Do not transform or re-tokenize it — forward it to the merchant unchanged.
 
 #### 3.2.4 Apple Pay
 
-When the buyer selects Apple Pay, the agent presents the Apple Pay sheet, receives Apple's encrypted payment token, and forwards it on `/complete`. There is no `/ucp/v1/tokenize` call — Apple Pay returns the token directly.
+When the buyer selects Apple Pay, the agent presents the Apple Pay sheet, receives Apple's encrypted payment token, and forwards it on `/complete`. There is no `https://payments.braintree-api.com/ucp/v1/tokenize` call — Apple Pay returns the token directly.
 
 **1. Read the merchant's `apple_pay` config from discovery**
 
@@ -764,7 +764,7 @@ The merchant's `com.paypal.payments` handler advertises an `apple_pay` instrumen
 {
   "type": "apple_pay",
   "config": {
-    "merchant_capabilities": ["supportsCredit", "supportsDebit"],
+    "merchant_capabilities": ["supports3DS"],
     "merchant_country_code": "US",
     "merchant_display_name": "Acme Inc.",
     "merchant_identifier": "merchant.com.example.store",
@@ -776,19 +776,19 @@ The merchant's `com.paypal.payments` handler advertises an `apple_pay` instrumen
 
 The agent uses these values as-is to construct the Apple Pay request — it does not author them (the merchant sets them; see the Merchant guide). What the agent reads:
 
-| Field the Agent Reads              | Required | Used For                                                                                                                       |
-| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `merchant_display_name`            | Yes      | The merchant name to display in the Apple Pay sheet                                                                            |
-| `merchant_identifier`              | Yes      | The Apple merchant identifier for the `PKPaymentRequest` and merchant validation                                               |
+| Field the Agent Reads              | Required | Used For                                                                                                                                     |
+| ---------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `merchant_display_name`            | Yes      | The merchant name to display in the Apple Pay sheet                                                                                          |
+| `merchant_identifier`              | Yes      | The Apple merchant identifier for the `PKPaymentRequest` and merchant validation                                                             |
 | `merchant_capabilities`            | Yes      | Restricts which cards the sheet offers (`supportsCredit`, `supportsDebit`, `supports3DS`). An empty array means all card types are supported |
-| `merchant_country_code`            | Yes      | The merchant's ISO 3166-1 alpha-2 country code |
-| `supported_networks`               | Yes      | The card networks to offer in the Apple Pay sheet                                                                              |
-| `supported_countries`              | No       | ISO 3166-1 alpha-2 codes limiting accepted cards to those issued there. When omitted, cards from all countries are accepted    |
-| `required_billing_contact_fields`  | No       | Billing contact fields to collect in the sheet (Apple accepts only `postalAddress`)                                            |
-| `required_shipping_contact_fields` | No       | Shipping contact fields to collect in the sheet (`postalAddress`, `name`, `emailAddress`, `phoneNumber`, `phoneticName`)                       |
-| `merchant_category_code`           | No       | The merchant's ISO 18245 category code (4 digits)                                                                              |
-| `application_data`                 | No       | Opaque string map the merchant can use to correlate the payment; Apple returns it in the payment token header                  |
-| `platform_integrator_identifier`   | No       | Present for merchants onboarded via Braintree or PayPal Complete Payments                                                      |
+| `merchant_country_code`            | Yes      | The merchant's ISO 3166-1 alpha-2 country code                                                                                               |
+| `supported_networks`               | Yes      | The card networks to offer in the Apple Pay sheet                                                                                            |
+| `supported_countries`              | No       | ISO 3166-1 alpha-2 codes limiting accepted cards to those issued there. When omitted, cards from all countries are accepted                  |
+| `required_billing_contact_fields`  | No       | Billing contact fields to collect in the sheet (Apple accepts only `postalAddress`)                                                          |
+| `required_shipping_contact_fields` | No       | Shipping contact fields to collect in the sheet (`postalAddress`, `name`, `emailAddress`, `phoneNumber`, `phoneticName`)                     |
+| `merchant_category_code`           | No       | The merchant's ISO 18245 category code (4 digits)                                                                                            |
+| `application_data`                 | No       | Opaque string map the merchant can use to correlate the payment; Apple returns it in the payment token header                                |
+| `platform_integrator_identifier`   | No       | Present for merchants onboarded via Braintree or PayPal Complete Payments                                                                    |
 
 **2. Present the Apple Pay sheet and get the token**
 
@@ -922,6 +922,7 @@ The PYPL universal tokenizer service authenticates requests using [RFC 9421 HTTP
 | `binding.type`                | `dev.ucp.shopping.checkout`                                                                                         |
 | `binding.id`                  | The checkout session this token is scoped to. Binds the token so it can't be replayed on another checkout           |
 | `identity.access_token`       | The merchant identifier shared with you through the merchant's UCP payment handler configuration                    |
+| `signals`                     | Optional platform-supplied environment data (e.g. `dev.ucp.buyer_ip`, `dev.ucp.user_agent`). Keys use reverse-domain naming; values must not be buyer claims |
 
 **Example Tokenize Request Object**
 
@@ -929,7 +930,7 @@ The PYPL universal tokenizer service authenticates requests using [RFC 9421 HTTP
 {
   "credential": {
     "type": "card",
-    "card_number_type": "pan",
+    "card_number_type": "fpan",
     "number": "4111111111111111",
     "expiry_month": 4,
     "expiry_year": 2028,

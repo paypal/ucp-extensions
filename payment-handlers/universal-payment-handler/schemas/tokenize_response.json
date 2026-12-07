@@ -1,12 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/tokenize_response.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/tokenize_response.json",
   "title": "PayPal Universal Payments Tokenize Response",
   "description": "Response from the card tokenize endpoint. Carries only the nonce — a single-use token bound to the checkout it was minted for.",
   "type": "object",
-  "required": [
-    "token"
-  ],
+  "required": ["token"],
   "properties": {
     "token": {
       "type": "string",

@@ -1,13 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/tokenize_request.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/tokenize_request.json",
   "title": "PayPal Universal Payments Tokenize Request",
   "description": "Request to tokenize a card for the card instrument of the PayPal Universal Payment Handler. The agent's PSP calls this and forwards the resulting nonce on /complete; a raw PAN is never sent to the merchant.",
   "type": "object",
-  "required": [
-    "credential",
-    "binding"
-  ],
+  "required": ["credential", "binding", "identity"],
   "properties": {
     "credential": {
       "allOf": [
@@ -29,11 +26,7 @@
             },
             "card_number_type": {
               "type": "string",
-              "enum": [
-                "fpan",
-                "network_token",
-                "dpan"
-              ],
+              "enum": ["fpan", "network_token", "dpan"],
               "description": "Format of `number`. Network tokens are preferred with fallback to FPAN."
             },
             "expiry_month": {
@@ -64,10 +57,7 @@
         },
         {
           "type": "object",
-          "required": [
-            "type",
-            "id"
-          ],
+          "required": ["type", "id"],
           "properties": {
             "type": {
               "const": "dev.ucp.shopping.checkout"
@@ -80,6 +70,12 @@
           }
         }
       ]
+    },
+    "identity": {
+      "$ref": "https://ucp.dev/2026-08-25/schemas/common/types/payment_identity.json"
+    },
+    "signals": {
+      "$ref": "https://ucp.dev/2026-08-25/schemas/common/types/signals.json"
     }
   },
   "additionalProperties": false,
@@ -97,6 +93,9 @@
       "binding": {
         "type": "dev.ucp.shopping.checkout",
         "id": "<checkout_id>"
+      },
+      "identity": {
+        "access_token": "<merchant_id>"
       }
     }
   ]

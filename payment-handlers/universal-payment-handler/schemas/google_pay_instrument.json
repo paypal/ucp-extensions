@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/google_pay_instrument.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/google_pay_instrument.json",
   "title": "PayPal Universal Payments google_pay Instrument",
   "description": "The google_pay instrument forwarded on /complete. Carries the Google Pay ECv2 token, passed through unchanged.",
   "allOf": [
@@ -9,12 +9,7 @@
     },
     {
       "type": "object",
-      "required": [
-        "id",
-        "handler_id",
-        "type",
-        "credential"
-      ],
+      "required": ["id", "handler_id", "type", "credential"],
       "properties": {
         "id": {
           "type": "string",

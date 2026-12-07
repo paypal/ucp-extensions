@@ -1,12 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/paypal_config.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/paypal_config.json",
   "title": "PayPal Universal Payments — paypal Instrument Config",
   "description": "Per-instrument config for the paypal (PayPal branded wallet) instrument.",
   "type": "object",
-  "required": [
-    "merchant_id"
-  ],
+  "required": ["merchant_id"],
   "properties": {
     "merchant_id": {
       "type": "string",

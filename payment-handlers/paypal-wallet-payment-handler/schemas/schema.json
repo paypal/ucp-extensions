@@ -1,28 +1,22 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://developer.paypal.com/ucp/paypal-wallet/schema.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/paypal-wallet-payment-handler/schemas/schema.json",
   "title": "PayPal Wallet Payment Handler",
   "description": "Schema for the com.paypal.wallet payment handler. The PayPal branded wallet, redeemed via a single-use PayPal approval token.",
   "name": "com.paypal.wallet",
   "version": "2026-10-08",
-  "spec": "https://developer.paypal.com/ucp/paypal-wallet/spec",
-  "schema": "https://developer.paypal.com/ucp/paypal-wallet/schema.json",
+  "spec": "https://ucp.paypal.com/2026-10-08/paypal-wallet-payment-handler",
+  "schema": "https://ucp.paypal.com/2026-10-08/paypal-wallet-payment-handler/schemas/schema.json",
   "$defs": {
     "business_config": {
       "title": "PayPal Wallet Business Configuration",
       "description": "Public configuration advertised by a merchant using the PayPal wallet payment handler. It carries no secret credentials.",
       "type": "object",
-      "required": [
-        "environment",
-        "paypal_merchant_identifier"
-      ],
+      "required": ["environment", "paypal_merchant_identifier"],
       "properties": {
         "environment": {
           "type": "string",
-          "enum": [
-            "sandbox",
-            "production"
-          ]
+          "enum": ["sandbox", "production"]
         },
         "paypal_merchant_identifier": {
           "type": "string",
@@ -51,9 +45,7 @@
           },
           {
             "type": "object",
-            "required": [
-              "config"
-            ],
+            "required": ["config"],
             "properties": {
               "config": {
                 "$ref": "#/$defs/business_config"

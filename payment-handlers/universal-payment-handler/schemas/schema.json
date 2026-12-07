@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/schema.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/schema.json",
   "title": "PayPal Universal Payment Handler",
   "description": "Schema for the com.paypal.payments payment handler. One handler advertises four instruments — card, paypal, google_pay, apple_pay — each with its own per-instrument config and credential.",
   "name": "com.paypal.payments",
   "version": "2026-10-08",
-  "spec": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/",
-  "schema": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/schema.json",
+  "spec": "https://ucp.paypal.com/2026-10-08/universal-payment-handler",
+  "schema": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/schema.json",
   "endpoints": {
-    "tokenize": "/ucp/v1/tokenize"
+    "tokenize": "https://payments.braintree-api.com/ucp/v1/tokenize"
   },
   "available_instruments": [
     {
@@ -56,17 +56,11 @@
       "title": "PayPal Universal Payment Handler Business Configuration",
       "description": "Handler-level config advertised by a merchant using the PayPal Universal Payment Handler. Carries only the payee identity; per-instrument material lives in each instrument's config.",
       "type": "object",
-      "required": [
-        "environment",
-        "merchant_id"
-      ],
+      "required": ["environment", "merchant_id"],
       "properties": {
         "environment": {
           "type": "string",
-          "enum": [
-            "sandbox",
-            "production"
-          ]
+          "enum": ["sandbox", "production"]
         },
         "merchant_id": {
           "type": "string",
@@ -141,9 +135,7 @@
           },
           {
             "type": "object",
-            "required": [
-              "config"
-            ],
+            "required": ["config"],
             "properties": {
               "config": {
                 "$ref": "#/$defs/business_config"

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/paypal_instrument.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/paypal_instrument.json",
   "title": "PayPal Universal Payments paypal Instrument",
   "description": "The paypal (PayPal branded wallet) instrument forwarded on /complete. Carries a PayPal approval token.",
   "allOf": [
@@ -9,12 +9,7 @@
     },
     {
       "type": "object",
-      "required": [
-        "id",
-        "handler_id",
-        "type",
-        "credential"
-      ],
+      "required": ["id", "handler_id", "type", "credential"],
       "properties": {
         "id": {
           "type": "string",

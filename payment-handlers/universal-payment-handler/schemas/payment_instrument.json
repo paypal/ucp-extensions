@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://payments.paypal.com/ucp/payment-handlers/2026-10-08/payment_instrument.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/payment_instrument.json",
   "title": "PayPal Universal Payments Card Instrument",
   "description": "Card payment instrument containing a token produced by the PayPal universal tokenizer.",
   "$defs": {
@@ -14,12 +14,7 @@
     },
     {
       "type": "object",
-      "required": [
-        "id",
-        "handler_id",
-        "type",
-        "credential"
-      ],
+      "required": ["id", "handler_id", "type", "credential"],
       "properties": {
         "id": {
           "type": "string",
