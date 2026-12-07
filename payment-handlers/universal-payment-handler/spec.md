@@ -32,7 +32,10 @@ Before publicly exposing their UCP profiles, businesses must complete the follow
 
    Use this value (without the ID # prefix) wherever this guide references `<paypal_merchant_id>`.
 
-4. If they wish to convey that they want to receive Google Pay payments, they will need to retrieve their Google Pay Merchant ID through the Google Pay Business Console.
+4. If they wish to convey that they want to receive Google Pay payments, they can advertise Google Pay either as their own `com.google.pay` payment handler or as a `google_pay` instrument in `available_instruments` of the `com.paypal.payments` handler. Either way, the Google Pay configuration is the same:
+
+   - **Braintree merchants** must retrieve their own Google Pay Merchant ID through the Google Pay Business Console, and configure the `braintree:*` gateway parameters (`braintree:merchantId`, `braintree:clientKey`, etc.) with their own Braintree credentials.
+   - **PPCP merchants** use the shared Google Pay Merchant ID `BCR2DN4TXSDMVTKM` with `gateway: "paypalppcp"`; no merchant-specific Google ID is needed.
 
 5. If they wish to convey that they want to receive Apple Pay payments, they will need to retrieve their Apple Pay Merchant Identifier.
 
@@ -50,95 +53,110 @@ The configuration object defines the environment and merchant identity.
 
 ```json
 {
-  "version": "2026-10-08",
-  "payment_handlers": {
-    "com.paypal.payments": [
-      {
-        "id": "universal-paypal-handler",
-        "version": "2026-10-08",
-        "spec": "<url to this file>",
-        "schema": "<url>/schema.json",
-        "available_instruments": [
-          {
-            "type": "card",
-            "constraints": {
-              "brands": [
-                "visa",
-                "mastercard",
-                "amex",
-                "discover",
-                "jcb",
-                "diners",
-                "elo",
-                "hiper",
-                "hipercard",
-                "maestro",
-                "switch",
-                "solo",
-                "unionpay"
-              ],
-              "tokenization": "required"
-            }
-          },
-          {
-            "type": "paypal",
-            "config": {
-              "merchant_id": "<paypal_merchant_id>"
-            }
-          },
-          {
-            "type": "google_pay",
-            "config": {
-              "api_version": 2,
-              "api_version_minor": 0,
-              "environment": "PRODUCTION",
-              "merchant_info": {
-                "merchant_name": "Example Merchant",
-                "merchant_id": "<google_pay_merchant_id>",
-                "merchant_origin": "checkout.merchant.com"
-              },
-              "allowed_payment_methods": [
-                {
-                  "type": "CARD",
+  "ucp": {
+    "version": "2026-08-25",
+    "payment_handlers": {
+      "com.google.pay": [
+        {
+          "id": "<uuid>",
+          "version": "2026-01-23",
+          "spec": "https://pay.google.com/gp/p/ucp/2026-01-23/",
+          "schema": "https://pay.google.com/gp/p/ucp/2026-01-23/schemas/config.json",
+          "config": {
+            "api_version": 2,
+            "api_version_minor": 0,
+            "environment": "PRODUCTION",
+            "merchant_info": {
+              "merchant_name": "YOUR_BUSINESS_NAME",
+              "merchant_id": "YOUR_GOOGLE_MERCHANT_ID",
+              "merchant_origin": "checkout.yourdomain.com"
+            },
+            "allowed_payment_methods": [
+              {
+                "type": "CARD",
+                "parameters": {
+                  "allowed_auth_methods": ["PAN_ONLY", "CRYPTOGRAM_3DS"],
+                  "allowed_card_networks": [
+                    "VISA",
+                    "MASTERCARD",
+                    "AMEX",
+                    "DISCOVER",
+                    "JCB"
+                  ],
+                  "billing_address_required": true,
+                  "billing_address_parameters": {
+                    "format": "FULL",
+                    "phone_number_required": true
+                  }
+                },
+                "tokenization_specification": {
+                  "type": "PAYMENT_GATEWAY",
                   "parameters": {
-                    "allowed_auth_methods": ["PAN_ONLY"],
-                    "allowed_card_networks": [
-                      "AMEX",
-                      "DISCOVER",
-                      "JCB",
-                      "MASTERCARD",
-                      "VISA"
-                    ]
-                  },
-                  "tokenization_specification": {
-                    "type": "PAYMENT_GATEWAY",
-                    "parameters": {
-                      "gateway": "braintree",
-                      "gatewayMerchantId": "<braintree_merchant_id>"
-                    }
+                    "gateway": "braintree",
+                    "braintree:apiVersion": "v1",
+                    "braintree:sdkVersion": "BRAINTREE_SDK_VERSION",
+                    "braintree:merchantId": "YOUR_BRAINTREE_MERCHANT_ID",
+                    "braintree:clientKey": "YOUR_BRAINTREE_TOKENIZATION_KEY"
                   }
                 }
-              ]
-            }
-          },
-          {
-            "type": "apple_pay",
-            "config": {
-              "merchant_capabilities": ["supports3DS"],
-              "merchant_country_code": "US",
-              "merchant_display_name": "Acme Inc.",
-              "merchant_identifier": "merchant.com.example.store",
-              "supported_countries": ["US", "CA"],
-              "supported_networks": ["visa", "mastercard", "amex", "discover"]
-            }
+              }
+            ]
           }
-        ],
-        "config": {
-          "environment": "production",
-          "merchant_id": "<braintree_merchant_id>"
         }
-      }
-    ]
+      ],
+      "com.paypal.payments": [
+        {
+          "id": "universal-paypal-handler",
+          "version": "2026-10-08",
+          "spec": "https://ucp.paypal.com/2026-10-08/universal-payment-handler",
+          "schema": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/schema.json",
+          "available_instruments": [
+            {
+              "type": "card",
+              "constraints": {
+                "brands": [
+                  "visa",
+                  "mastercard",
+                  "amex",
+                  "discover",
+                  "jcb",
+                  "diners",
+                  "elo",
+                  "hiper",
+                  "hipercard",
+                  "maestro",
+                  "switch",
+                  "solo",
+                  "unionpay"
+                ],
+                "tokenization": "required"
+              }
+            },
+            {
+              "type": "paypal",
+              "config": {
+                "merchant_id": "<paypal_merchant_id>"
+              }
+            },
+            {
+              "type": "apple_pay",
+              "config": {
+                "merchant_capabilities": ["supports3DS"],
+                "merchant_country_code": "US",
+                "merchant_display_name": "Acme Inc.",
+                "merchant_identifier": "merchant.com.example.store",
+                "supported_countries": ["US", "CA"],
+                "supported_networks": ["visa", "mastercard", "amex", "discover"]
+              }
+            }
+          ],
+          "config": {
+            "environment": "production",
+            "merchant_id": "<braintree_merchant_id>"
+          }
+        }
+      ]
+    }
   }
 }
 ```
@@ -147,95 +165,103 @@ The configuration object defines the environment and merchant identity.
 
 ```json
 {
-  "version": "2026-10-08",
-  "payment_handlers": {
-    "com.paypal.payments": [
-      {
-        "id": "universal-paypal-handler",
-        "version": "2026-10-08",
-        "spec": "<url to this file>",
-        "schema": "<url>/schema.json",
-        "available_instruments": [
-          {
-            "type": "card",
-            "constraints": {
-              "brands": [
-                "visa",
-                "mastercard",
-                "amex",
-                "discover",
-                "jcb",
-                "diners",
-                "elo",
-                "hiper",
-                "hipercard",
-                "maestro",
-                "switch",
-                "solo",
-                "unionpay"
-              ],
-              "tokenization": "required"
-            }
-          },
-          {
-            "type": "paypal",
-            "config": {
-              "merchant_id": "<paypal_merchant_id>"
-            }
-          },
-          {
-            "type": "google_pay",
-            "config": {
-              "api_version": 2,
-              "api_version_minor": 0,
-              "environment": "PRODUCTION",
-              "merchant_info": {
-                "merchant_name": "Example Merchant",
-                "merchant_id": "<google_pay_merchant_id>",
-                "merchant_origin": "checkout.merchant.com"
-              },
-              "allowed_payment_methods": [
-                {
-                  "type": "CARD",
+  "ucp": {
+    "version": "2026-08-25",
+    "payment_handlers": {
+      "com.google.pay": [
+        {
+          "id": "<uuid>",
+          "version": "2026-01-23",
+          "spec": "https://pay.google.com/gp/p/ucp/2026-01-23/",
+          "schema": "https://pay.google.com/gp/p/ucp/2026-01-23/schemas/config.json",
+          "config": {
+            "api_version": 2,
+            "api_version_minor": 0,
+            "environment": "PRODUCTION",
+            "merchant_info": {
+              "merchant_id": "BCR2DN4TXSDMVTKM"
+            },
+            "allowed_payment_methods": [
+              {
+                "type": "CARD",
+                "parameters": {
+                  "allowed_auth_methods": ["PAN_ONLY"],
+                  "allowed_card_networks": [
+                    "AMEX",
+                    "DISCOVER",
+                    "MASTERCARD",
+                    "VISA"
+                  ],
+                  "billing_address_required": true,
+                  "billing_address_parameters": {
+                    "format": "FULL",
+                    "phone_number_required": false
+                  }
+                },
+                "tokenization_specification": {
+                  "type": "PAYMENT_GATEWAY",
                   "parameters": {
-                    "allowed_auth_methods": ["PAN_ONLY"],
-                    "allowed_card_networks": [
-                      "AMEX",
-                      "DISCOVER",
-                      "JCB",
-                      "MASTERCARD",
-                      "VISA"
-                    ]
-                  },
-                  "tokenization_specification": {
-                    "type": "PAYMENT_GATEWAY",
-                    "parameters": {
-                      "gateway": "paypalppcp",
-                      "gatewayMerchantId": "<paypal_merchant_id>"
-                    }
+                    "gateway": "paypalppcp"
                   }
                 }
-              ]
-            }
-          },
-          {
-            "type": "apple_pay",
-            "config": {
-              "merchant_capabilities": ["supports3DS"],
-              "merchant_country_code": "US",
-              "merchant_display_name": "Acme Inc.",
-              "merchant_identifier": "merchant.com.example.store",
-              "supported_countries": ["US", "CA"],
-              "supported_networks": ["visa", "mastercard", "amex", "discover"]
-            }
+              }
+            ]
           }
-        ],
-        "config": {
-          "environment": "production",
-          "merchant_id": "<paypal_merchant_id>"
         }
-      }
-    ]
+      ],
+      "com.paypal.payments": [
+        {
+          "id": "universal-paypal-handler",
+          "version": "2026-10-08",
+          "spec": "https://ucp.paypal.com/2026-10-08/universal-payment-handler",
+          "schema": "https://ucp.paypal.com/2026-10-08/universal-payment-handler/schemas/schema.json",
+          "available_instruments": [
+            {
+              "type": "card",
+              "constraints": {
+                "brands": [
+                  "visa",
+                  "mastercard",
+                  "amex",
+                  "discover",
+                  "jcb",
+                  "diners",
+                  "elo",
+                  "hiper",
+                  "hipercard",
+                  "maestro",
+                  "switch",
+                  "solo",
+                  "unionpay"
+                ],
+                "tokenization": "required"
+              }
+            },
+            {
+              "type": "paypal",
+              "config": {
+                "merchant_id": "<paypal_merchant_id>"
+              }
+            },
+            {
+              "type": "apple_pay",
+              "config": {
+                "merchant_capabilities": ["supports3DS"],
+                "merchant_country_code": "US",
+                "merchant_display_name": "Acme Inc.",
+                "merchant_identifier": "merchant.com.example.store",
+                "supported_countries": ["US", "CA"],
+                "supported_networks": ["visa", "mastercard", "amex", "discover"]
+              }
+            }
+          ],
+          "config": {
+            "environment": "production",
+            "merchant_id": "<paypal_merchant_id>"
+          }
+        }
+      ]
+    }
   }
 }
 ```
@@ -666,59 +692,26 @@ Risk data is submitted via `POST /v3/risk/partner-data`. The response returns th
 
 When the buyer selects Google Pay, the agent renders the Google Pay sheet, receives Google's encrypted token, and forwards it on `/complete`.
 
-**1. Read the merchant's `google_pay` config from discovery**
+**1. Read the merchant's Google Pay configuration**
 
-The merchant's `com.paypal.payments` handler advertises a `google_pay` instrument whose configuration carries the Google Pay parameters the agent needs to build the sheet:
+A merchant can advertise Google Pay in either of two ways. Check for both in the merchant's UCP profile:
 
-```json
-{
-  "type": "google_pay",
-  "config": {
-    "api_version": 2,
-    "api_version_minor": 0,
-    "environment": "PRODUCTION",
-    "merchant_info": {
-      "merchant_name": "Example Merchant",
-      "merchant_id": "<google_pay_merchant_id>",
-      "merchant_origin": "checkout.merchant.com"
-    },
-    "allowed_payment_methods": [
-      {
-        "type": "CARD",
-        "parameters": {
-          "allowed_auth_methods": ["PAN_ONLY"],
-          "allowed_card_networks": [
-            "AMEX",
-            "DISCOVER",
-            "JCB",
-            "MASTERCARD",
-            "VISA"
-          ]
-        },
-        "tokenization_specification": {
-          "type": "PAYMENT_GATEWAY",
-          "parameters": {
-            "gateway": "paypalppcp",
-            "gatewayMerchantId": "<paypal_merchant_id>"
-          }
-        }
-      }
-    ]
-  }
-}
-```
+- a `com.google.pay` payment handler, or
+- a `google_pay` instrument in `available_instruments` of the `com.paypal.payments` handler.
 
-The agent uses these values as-is to construct the Google Pay request — it does not author them. What the agent reads:
+In both cases the `config` carries the parameters the agent needs to build the sheet and follows the [Google Pay UCP payment handler specification](https://pay.google.com/gp/p/ucp/2026-01-23/). See the [PPCP example](#2212-example-ppcp-handler-declaration) for a `com.google.pay` handler declaration.
+
+The agent uses the Google Pay `config` values as-is to construct the Google Pay request — it does not author them. What the agent reads:
 
 | Field the Agent Reads                                  | Used For                                                                                                                                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `merchant_info`                                        | Merchant name, ID, and origin shown in the Google Pay sheet                                                                                                                |
+| `merchant_info`                                        | Merchant info (ID, plus name and origin where provided) shown in the Google Pay sheet                                                                                      |
 | `allowed_payment_methods[].parameters`                 | The `allowedAuthMethods` (`PAN_ONLY` only — Google's schema allows no other value for this handler) and `allowedCardNetworks` to pass to Google Pay                        |
 | `allowed_payment_methods[].tokenization_specification` | Passed straight into the sheet's `tokenizationSpecification`. `gateway: "paypalppcp"` means the resulting token is one PayPal can capture — the agent does not change this |
 
 **2. Render the Google Pay sheet and get the token**
 
-Build the Google Pay `PaymentDataRequest` from the config above and load the sheet.
+Build the Google Pay `PaymentDataRequest` from the Google Pay config and load the sheet.
 
 On buyer approval, Google Pay returns a `PaymentData` object. Read the encrypted token from `paymentMethodData.tokenizationData.token` (a JSON string — Google's ECv2 payload).
 
@@ -907,21 +900,21 @@ The PYPL universal tokenizer service authenticates requests using [RFC 9421 HTTP
 
 **Tokenize Request Fields**
 
-| Field                         | Description                                                                                                         |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `credential`                  | The raw credential to tokenize                                                                                      |
-| `credential.type`             | `card`                                                                                                              |
-| `credential.card_number_type` | Format of number — `fpan` (raw PAN), `network_token`, or `dpan`. Network tokens are preferred with fallback to FPAN |
-| `credential.number`           | Card number                                                                                                         |
-| `credential.expiry_year`      | Card expiration year                                                                                                |
-| `credential.expiry_month`     | Card expiration month                                                                                               |
-| `credential.cvc`              | Card security code                                                                                                  |
-| `credential.name`             | Card holder name                                                                                                    |
-| `credential.cryptogram`       | Value to be provided when `credential.card_number_type` = `network_token`                                           |
-| `credential.eci_value`        | Value to be provided when `credential.card_number_type` = `network_token`                                           |
-| `binding.type`                | `dev.ucp.shopping.checkout`                                                                                         |
-| `binding.id`                  | The checkout session this token is scoped to. Binds the token so it can't be replayed on another checkout           |
-| `identity.access_token`       | The merchant identifier shared with you through the merchant's UCP payment handler configuration                    |
+| Field                         | Description                                                                                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `credential`                  | The raw credential to tokenize                                                                                                                               |
+| `credential.type`             | `card`                                                                                                                                                       |
+| `credential.card_number_type` | Format of number — `fpan` (raw PAN), `network_token`, or `dpan`. Network tokens are preferred with fallback to FPAN                                          |
+| `credential.number`           | Card number                                                                                                                                                  |
+| `credential.expiry_year`      | Card expiration year                                                                                                                                         |
+| `credential.expiry_month`     | Card expiration month                                                                                                                                        |
+| `credential.cvc`              | Card security code                                                                                                                                           |
+| `credential.name`             | Card holder name                                                                                                                                             |
+| `credential.cryptogram`       | Value to be provided when `credential.card_number_type` = `network_token`                                                                                    |
+| `credential.eci_value`        | Value to be provided when `credential.card_number_type` = `network_token`                                                                                    |
+| `binding.type`                | `dev.ucp.shopping.checkout`                                                                                                                                  |
+| `binding.id`                  | The checkout session this token is scoped to. Binds the token so it can't be replayed on another checkout                                                    |
+| `identity.access_token`       | The merchant identifier shared with you through the merchant's UCP payment handler configuration                                                             |
 | `signals`                     | Optional platform-supplied environment data (e.g. `dev.ucp.buyer_ip`, `dev.ucp.user_agent`). Keys use reverse-domain naming; values must not be buyer claims |
 
 **Example Tokenize Request Object**
