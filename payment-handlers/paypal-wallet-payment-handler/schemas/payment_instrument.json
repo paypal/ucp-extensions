@@ -1,15 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://developer.paypal.com/ucp/paypal-wallet/payment_instrument.json",
+  "$id": "https://ucp.paypal.com/2026-10-08/paypal-wallet-payment-handler/schemas/payment_instrument.json",
   "title": "PayPal Wallet Payment Instrument",
   "description": "PayPal wallet payment instrument carrying a PayPal approval token, forwarded by the agent on /complete.",
   "type": "object",
-  "required": [
-    "id",
-    "handler_id",
-    "type",
-    "credential"
-  ],
+  "required": ["id", "handler_id", "type", "credential"],
   "properties": {
     "id": {
       "type": "string",
