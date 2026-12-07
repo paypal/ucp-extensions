@@ -32,7 +32,7 @@ Before publicly exposing their UCP profiles, businesses must complete the follow
 
    Use this value (without the ID # prefix) wherever this guide references `<paypal_merchant_id>`.
 
-4. If they wish to convey that they want to receive Google Pay payments, they will need to declare a separate `com.google.pay` payment handler:
+4. If they wish to convey that they want to receive Google Pay payments, they can advertise Google Pay either as their own `com.google.pay` payment handler or as a `google_pay` instrument in `available_instruments` of the `com.paypal.payments` handler. Either way, the Google Pay configuration is the same:
 
    - **Braintree merchants** must retrieve their own Google Pay Merchant ID through the Google Pay Business Console, and configure the `braintree:*` gateway parameters (`braintree:merchantId`, `braintree:clientKey`, etc.) with their own Braintree credentials.
    - **PPCP merchants** use the shared Google Pay Merchant ID `BCR2DN4TXSDMVTKM` with `gateway: "paypalppcp"`; no merchant-specific Google ID is needed.
@@ -692,11 +692,16 @@ Risk data is submitted via `POST /v3/risk/partner-data`. The response returns th
 
 When the buyer selects Google Pay, the agent renders the Google Pay sheet, receives Google's encrypted token, and forwards it on `/complete`.
 
-**1. Read the merchant's `com.google.pay` payment handler**
+**1. Read the merchant's Google Pay configuration**
 
-Google Pay is advertised through the merchant's `com.google.pay` payment handler, not as an instrument of `com.paypal.payments`. Follow the [Google Pay UCP payment handler specification](https://pay.google.com/gp/p/ucp/2026-01-23/) to read its `config`, which carries the parameters the agent needs to build the sheet (see the [PPCP example](#2212-example-ppcp-handler-declaration) for a handler declaration).
+A merchant can advertise Google Pay in either of two ways. Check for both in the merchant's UCP profile:
 
-The agent uses the `com.google.pay` `config` values as-is to construct the Google Pay request — it does not author them. What the agent reads:
+- a `com.google.pay` payment handler, or
+- a `google_pay` instrument in `available_instruments` of the `com.paypal.payments` handler.
+
+In both cases the `config` carries the parameters the agent needs to build the sheet and follows the [Google Pay UCP payment handler specification](https://pay.google.com/gp/p/ucp/2026-01-23/). See the [PPCP example](#2212-example-ppcp-handler-declaration) for a `com.google.pay` handler declaration.
+
+The agent uses the Google Pay `config` values as-is to construct the Google Pay request — it does not author them. What the agent reads:
 
 | Field the Agent Reads                                  | Used For                                                                                                                                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -706,7 +711,7 @@ The agent uses the `com.google.pay` `config` values as-is to construct the Googl
 
 **2. Render the Google Pay sheet and get the token**
 
-Build the Google Pay `PaymentDataRequest` from the `com.google.pay` config and load the sheet.
+Build the Google Pay `PaymentDataRequest` from the Google Pay config and load the sheet.
 
 On buyer approval, Google Pay returns a `PaymentData` object. Read the encrypted token from `paymentMethodData.tokenizationData.token` (a JSON string — Google's ECv2 payload).
 
