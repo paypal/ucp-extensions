@@ -33,7 +33,6 @@ Before publicly exposing their UCP profiles, businesses must complete the follow
    Use this value (without the ID # prefix) wherever this guide references `<paypal_merchant_id>`.
 
 4. If they wish to convey that they want to receive Google Pay payments, they can advertise Google Pay either as their own `com.google.pay` payment handler or as a `google_pay` instrument in `available_instruments` of the `com.paypal.payments` handler. Either way, the Google Pay configuration is the same:
-
    - **Braintree merchants** must retrieve their own Google Pay Merchant ID through the Google Pay Business Console, and configure the `braintree:*` gateway parameters (`braintree:merchantId`, `braintree:clientKey`, etc.) with their own Braintree credentials.
    - **PPCP merchants** use the shared Google Pay Merchant ID `BCR2DN4TXSDMVTKM` with `gateway: "paypalppcp"`; no merchant-specific Google ID is needed.
 
@@ -769,19 +768,19 @@ The merchant's `com.paypal.payments` handler advertises an `apple_pay` instrumen
 
 The agent uses these values as-is to construct the Apple Pay request — it does not author them (the merchant sets them; see the Merchant guide). What the agent reads:
 
-| Field the Agent Reads              | Required | Used For                                                                                                                                     |
-| ---------------------------------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `merchant_display_name`            | Yes      | The merchant name to display in the Apple Pay sheet                                                                                          |
-| `merchant_identifier`              | Yes      | The Apple merchant identifier for the `PKPaymentRequest` and merchant validation                                                             |
-| `merchant_capabilities`            | Yes      | Restricts which cards the sheet offers (`supportsCredit`, `supportsDebit`, `supports3DS`). An empty array means all card types are supported |
-| `merchant_country_code`            | Yes      | The merchant's ISO 3166-1 alpha-2 country code                                                                                               |
-| `supported_networks`               | Yes      | The card networks to offer in the Apple Pay sheet                                                                                            |
-| `supported_countries`              | No       | ISO 3166-1 alpha-2 codes limiting accepted cards to those issued there. When omitted, cards from all countries are accepted                  |
-| `required_billing_contact_fields`  | No       | Billing contact fields to collect in the sheet (Apple accepts only `postalAddress`)                                                          |
-| `required_shipping_contact_fields` | No       | Shipping contact fields to collect in the sheet (`postalAddress`, `name`, `emailAddress`, `phoneNumber`, `phoneticName`)                     |
-| `merchant_category_code`           | No       | The merchant's ISO 18245 category code (4 digits)                                                                                            |
-| `application_data`                 | No       | Opaque string map the merchant can use to correlate the payment; Apple returns it in the payment token header                                |
-| `platform_integrator_identifier`   | No       | Present for merchants onboarded via Braintree or PayPal Complete Payments                                                                    |
+| Field the Agent Reads              | Required | Used For                                                                                                                                                                                                                                                                                                                                                                                         |
+| ---------------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `merchant_display_name`            | Yes      | The merchant name to display in the Apple Pay sheet                                                                                                                                                                                                                                                                                                                                              |
+| `merchant_identifier`              | Yes      | The Apple merchant identifier for the `PKPaymentRequest` and merchant validation                                                                                                                                                                                                                                                                                                                 |
+| `merchant_capabilities`            | Yes      | Sets merchant preferences for supported cards payload format. Always include at least one of `supports3DS` or `supportsEMV` to determine the cryptogram format in the returned payload (typically `supports3DS` unless supporting CUP in China). Restrict supported card types by optionally including `supportsCredit` or `supportsDebit` - omitting both indicates support for all card types. |
+| `merchant_country_code`            | Yes      | The merchant's ISO 3166-1 alpha-2 country code                                                                                                                                                                                                                                                                                                                                                   |
+| `supported_networks`               | Yes      | The card networks to offer in the Apple Pay sheet                                                                                                                                                                                                                                                                                                                                                |
+| `supported_countries`              | No       | ISO 3166-1 alpha-2 codes limiting accepted cards to those issued there. When omitted, cards from all countries are accepted                                                                                                                                                                                                                                                                      |
+| `required_billing_contact_fields`  | No       | Billing contact fields to collect in the sheet (Apple accepts only `postalAddress`)                                                                                                                                                                                                                                                                                                              |
+| `required_shipping_contact_fields` | No       | Shipping contact fields to collect in the sheet (`postalAddress`, `name`, `emailAddress`, `phoneNumber`, `phoneticName`)                                                                                                                                                                                                                                                                         |
+| `merchant_category_code`           | No       | The merchant's ISO 18245 category code (4 digits)                                                                                                                                                                                                                                                                                                                                                |
+| `application_data`                 | No       | Opaque string map the merchant can use to correlate the payment; Apple returns it in the payment token header                                                                                                                                                                                                                                                                                    |
+| `platform_integrator_identifier`   | No       | Present for merchants onboarded via Braintree or PayPal Complete Payments                                                                                                                                                                                                                                                                                                                        |
 
 **2. Present the Apple Pay sheet and get the token**
 
@@ -814,12 +813,12 @@ Do not transform or re-tokenize it — forward it to the merchant unchanged.
 }
 ```
 
-| Field the Agent Sets | Value                                                                              |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| `handler_id`         | `paypal` — the id from the handler declaration                                     |
-| `type`               | `apple_pay`                                                                        |
-| `credential.type`    | `apple_pay_token`                                                                  |
-| `credential.token`   | The encrypted payment token from `PKPaymentToken.paymentData`, forwarded unchanged |
+| Field the Agent Sets | Value                                                                        |
+| -------------------- | ---------------------------------------------------------------------------- |
+| `handler_id`         | `paypal` — the id from the handler declaration                               |
+| `type`               | `apple_pay`                                                                  |
+| `credential.type`    | `apple_pay_token`                                                            |
+| `credential.token`   | The JSON object present in `PKPaymentToken.paymentData`, forwarded unchanged |
 
 The agent's job ends here.
 
