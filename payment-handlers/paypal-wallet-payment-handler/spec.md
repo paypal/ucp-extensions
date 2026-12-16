@@ -37,7 +37,7 @@ The configuration object defines the environment and merchant identity. It carri
 | Field                        | Type   | Required | Description                                                                                                                  |
 | ---------------------------- | ------ | -------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | `environment`                | string | Yes      | `sandbox` or `production`                                                                                                    |
-| `paypal_merchant_identifier` | string | Yes      | The merchant's PayPal Merchant ID (payee). PayPal uses this as the payee on the approval token, scoping it to this merchant. |
+| `merchant_id`                | string | Yes      | The merchant's PayPal Merchant ID (payee). PayPal uses this as the payee on the approval token, scoping it to this merchant. |
 
 ##### 2.2.1.1 Example Handler Declaration
 
@@ -54,7 +54,7 @@ The configuration object defines the environment and merchant identity. It carri
           "schema": "<some paypal developer url>/schema.json",
           "config": {
             "environment": "production",
-            "paypal_merchant_identifier": "<paypal_merchant_id>"
+            "merchant_id": "<paypal_merchant_id>"
           }
         }
       ]
@@ -85,12 +85,12 @@ First read the merchant's handler configuration:
 {
   "config": {
     "environment": "production",
-    "paypal_merchant_identifier": "<paypal_merchant_id>"
+    "merchant_id": "<paypal_merchant_id>"
   }
 }
 ```
 
-Use `config.paypal_merchant_identifier` as the `payee.merchant_id` when creating the approval token, and `config.environment` to select the [host](#hosts). Then forward the token id as the credential (`credential.type: "approval_token"`).
+Use `config.merchant_id` as the `payee.merchant_id` when creating the approval token, and `config.environment` to select the [host](#hosts). Then forward the token id as the credential (`credential.type: "approval_token"`).
 
 #### 3.2.1 Creating a PayPal Approval Token
 
@@ -104,7 +104,7 @@ Both end the same way: you forward one approval token into the merchant's `/comp
 **Requirements**
 
 - OAuth 2.0 client credentials → a Bearer access token for the approval-token API.
-- Merchant ID (payee) — from the handler's `config.paypal_merchant_identifier`.
+- Merchant ID (payee) — from the handler's `config.merchant_id`.
 - Headers — `Authorization: Bearer <token>`, `Content-Type: application/json`.
   - `PayPal-Client-Metadata-Id` carries the risk `tracking_id`.
     - **Optional** on the one-time button flow (the button collects risk data).
