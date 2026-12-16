@@ -12,13 +12,13 @@
       "title": "PayPal Wallet Business Configuration",
       "description": "Public configuration advertised by a merchant using the PayPal wallet payment handler. It carries no secret credentials.",
       "type": "object",
-      "required": ["environment", "paypal_merchant_identifier"],
+      "required": ["environment", "merchant_id"],
       "properties": {
         "environment": {
           "type": "string",
           "enum": ["sandbox", "production"]
         },
-        "paypal_merchant_identifier": {
+        "merchant_id": {
           "type": "string",
           "minLength": 1,
           "description": "The merchant's PayPal Merchant ID (payee). PayPal uses this as the payee on the approval token, scoping it to this merchant."
